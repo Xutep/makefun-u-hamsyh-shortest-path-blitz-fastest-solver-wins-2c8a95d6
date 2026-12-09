@@ -1,8 +1,10 @@
 """Single-source shortest path solver.
 
 Reads one case from /input/<id>.in (the only file in /input) and writes
-one answer per query to /output/<id>.out. Falls back to stdin/stdout when
-no /input file exists (local testing only; grading always mounts /input).
+one answer per query to /output/<id>.out. The sandbox may redirect those
+directories through MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR, which take
+precedence when set. Falls back to stdin/stdout when no input file exists
+(local testing only; grading always mounts an input file).
 
 Method: Dijkstra with a binary heap, once per distinct query source,
 stopping as soon as every target asked from that source is settled.
@@ -137,16 +139,18 @@ def solve(data):
 
 
 def main():
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     in_path = None
     out_path = None
     try:
-        names = os.listdir("/input")
+        names = os.listdir(in_dir)
     except OSError:
         names = []
     for name in names:
         if name.endswith(".in"):
-            in_path = os.path.join("/input", name)
-            out_path = os.path.join("/output", name[:-3] + ".out")
+            in_path = os.path.join(in_dir, name)
+            out_path = os.path.join(out_dir, name[:-3] + ".out")
             break
     if in_path is None:
         data = sys.stdin.buffer.read()
@@ -155,7 +159,7 @@ def main():
     with open(in_path, "rb") as f:
         data = f.read()
     result = solve(data)
-    os.makedirs("/output", exist_ok=True)
+    os.makedirs(out_dir, exist_ok=True)
     with open(out_path, "w") as f:
         f.write(result)
 
